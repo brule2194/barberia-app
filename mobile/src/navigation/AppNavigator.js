@@ -10,8 +10,10 @@ import HomeScreen from '../screens/HomeScreen';
 import PortfolioScreen from '../screens/PortfolioScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import StaffScreen from '../screens/StaffScreen';
+import AdminScreen from '../screens/AdminScreen';
 
 // Componentes
+import Header from '../components/common/Header';
 import TabBar from '../components/common/TabBar';
 import BookingModal from '../components/common/BookingModal';
 
@@ -40,22 +42,24 @@ const AppNavigator = () => {
       case 'portfolio': return <PortfolioScreen />;
       case 'profile': return <ProfileScreen />;
       case 'staff': return <StaffScreen />;
+      case 'admin': return <AdminScreen />;
       default: return <HomeScreen onSelectService={setSelectedService} />;
     }
   };
 
   return (
     <View style={styles.container}>
-      <View style={{ flex: 1 }}>
-        {renderCurrentScreen()}
-      </View>
-      
+      <Header />
       <TabBar 
         currentView={currentView} 
         setView={setCurrentView} 
         user={user} 
       />
 
+      <View style={{ flex: 1 }}>
+        {renderCurrentScreen()}
+      </View>
+      
       <BookingModal 
         service={selectedService}
         visible={!!selectedService}

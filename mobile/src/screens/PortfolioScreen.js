@@ -42,7 +42,6 @@ const PortfolioScreen = () => {
       style={globalStyles.container}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => {setRefreshing(true); fetchPortfolio();}} />}
     >
-      <Header />
       <View style={globalStyles.section}>
         <Text style={globalStyles.sectionTitle}>Portafolio de Estilos</Text>
         {items.map(item => (

@@ -33,29 +33,27 @@ const HomeScreen = ({ onSelectService }) => {
       style={globalStyles.container}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => {setRefreshing(true); fetchServices();}} />}
     >
-      <Header />
       <View style={globalStyles.section}>
-        <Text style={globalStyles.sectionTitle}>Nuestros Servicios</Text>
-        {services.map(s => (
-          <View key={s.id} style={globalStyles.card}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <View>
-                <Text style={globalStyles.cardTitle}>{s.name}</Text>
-                <Text style={{ color: COLORS.textSecondary }}>{s.description}</Text>
-                <Text style={{ color: COLORS.primary, fontWeight: 'bold', marginTop: 5 }}>{s.duration_minutes} min</Text>
+        <Text style={globalStyles.sectionTitle}>Servicios</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+          {services.map(s => (
+            <TouchableOpacity 
+              key={s.id} 
+              style={[globalStyles.card, { width: '48%', padding: 12, borderLeftWidth: 3 }]}
+              onPress={() => onSelectService(s)}
+            >
+              <Text style={[globalStyles.cardTitle, { fontSize: 14 }]}>{s.name}</Text>
+              <Text style={{ color: COLORS.textSecondary, fontSize: 10, height: 30 }} numberOfLines={2}>{s.description}</Text>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
+                <Text style={{ color: COLORS.primary, fontWeight: 'bold', fontSize: 12 }}>${s.price}</Text>
+                <Text style={{ color: COLORS.textSecondary, fontSize: 9 }}>{s.duration_minutes}m</Text>
               </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text style={{ color: COLORS.text, fontSize: 18, fontWeight: 'bold' }}>${s.price}</Text>
-                <TouchableOpacity 
-                  style={{ backgroundColor: COLORS.primary, paddingHorizontal: 15, paddingVertical: 8, borderRadius: 10, marginTop: 10 }}
-                  onPress={() => onSelectService(s)}
-                >
-                  <Text style={{ color: '#000', fontWeight: 'bold' }}>RESERVAR</Text>
-                </TouchableOpacity>
+              <View style={{ backgroundColor: COLORS.primary, marginTop: 8, paddingVertical: 4, borderRadius: 6, alignItems: 'center' }}>
+                <Text style={{ color: '#000', fontWeight: 'bold', fontSize: 10 }}>RESERVAR</Text>
               </View>
-            </View>
-          </View>
-        ))}
+            </TouchableOpacity>
+          ))}
+        </View>
       </View>
     </ScrollView>
   );

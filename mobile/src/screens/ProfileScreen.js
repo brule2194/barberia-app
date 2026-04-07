@@ -54,7 +54,6 @@ const ProfileScreen = () => {
 
   return (
     <ScrollView style={globalStyles.container}>
-      <Header />
       <View style={globalStyles.section}>
         <View style={{ backgroundColor: COLORS.card, padding: 20, borderRadius: 16, alignItems: 'center', marginBottom: 20 }}>
           <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: COLORS.primary, justifyContent: 'center', alignItems: 'center', marginBottom: 10 }}>
