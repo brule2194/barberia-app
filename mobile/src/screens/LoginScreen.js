@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Animated } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useAuth } from '../hooks/useAuth';
 import { globalStyles, COLORS } from '../styles';
 import Header from '../components/common/Header';
 
-const LoginScreen = ({ onSwitchToRegister }) => {
+const LoginScreen = ({ navigation }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -77,7 +77,7 @@ const LoginScreen = ({ onSwitchToRegister }) => {
               {loading ? <ActivityIndicator color="#000" /> : <Text style={globalStyles.primaryBtnText}>Entrar</Text>}
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={onSwitchToRegister}>
+            <TouchableOpacity onPress={() => navigation.navigate('Register')}>
               <Text style={globalStyles.linkText}>¿No tienes cuenta? <Text style={globalStyles.linkBold}>Regístrate</Text></Text>
             </TouchableOpacity>
           </View>

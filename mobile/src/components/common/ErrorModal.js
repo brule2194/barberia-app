@@ -7,10 +7,10 @@ const ErrorModal = ({ error, onClose }) => {
     <Modal visible={!!error} transparent animationType="fade">
       <View style={styles.overlay}>
         <View style={styles.content}>
-          <Text style={styles.title}>Error</Text>
+          <Text style={styles.title}>¡Atención!</Text>
           <Text style={styles.message}>{error}</Text>
           <TouchableOpacity style={styles.button} onPress={onClose}>
-            <Text style={styles.buttonText}>Entendido</Text>
+            <Text style={styles.buttonText}>Cerrar</Text>
           </TouchableOpacity>
         </View>
       </View>

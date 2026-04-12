@@ -11,6 +11,15 @@ export const AuthProvider = ({ children }) => {
   const [refreshToken, setRefreshToken] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // Sincronizar Axios con el token cada vez que cambie
+  useEffect(() => {
+    if (token) {
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    } else {
+      delete axios.defaults.headers.common['Authorization'];
+    }
+  }, [token]);
+
   useEffect(() => {
     loadStoredSession();
   }, []);
@@ -25,7 +34,6 @@ export const AuthProvider = ({ children }) => {
         setToken(storedToken);
         setRefreshToken(storedRefreshToken);
         setUser(JSON.parse(storedUser));
-        axios.defaults.headers.common['Authorization'] = `Bearer ${storedToken}`;
       }
     } catch (e) {
       console.error('Error loading session', e);
@@ -45,56 +53,72 @@ export const AuthProvider = ({ children }) => {
 
     const { access_token, refresh_token } = response.data;
     
-    // Obtener perfil
-    axios.defaults.headers.common['Authorization'] = `Bearer ${access_token}`;
-    const userRes = await axios.get(`${BASE_URL}/users/me`);
+    // Obtener perfil inmediatamente con el nuevo token
+    const userRes = await axios.get(`${BASE_URL}/users/me`, {
+      headers: { 'Authorization': `Bearer ${access_token}` }
+    });
     const userData = userRes.data;
-
-    setToken(access_token);
-    setRefreshToken(refresh_token);
-    setUser(userData);
 
     await AsyncStorage.setItem('token', access_token);
     await AsyncStorage.setItem('refreshToken', refresh_token);
     await AsyncStorage.setItem('user', JSON.stringify(userData));
+
+    setToken(access_token);
+    setRefreshToken(refresh_token);
+    setUser(userData);
   };
 
   const logout = async () => {
+    try {
+      if (token) {
+        await axios.post(`${BASE_URL}/logout`);
+      }
+    } catch (e) {
+      console.log('Error logging out from server', e);
+    }
     setToken(null);
     setRefreshToken(null);
     setUser(null);
-    delete axios.defaults.headers.common['Authorization'];
     await AsyncStorage.clear();
   };
 
   const refreshSession = async () => {
-    if (!refreshToken) return logout();
+    if (!refreshToken) {
+      logout();
+      return null;
+    }
     try {
       const response = await axios.post(`${BASE_URL}/refresh?refresh_token=${refreshToken}`);
       const { access_token, refresh_token: newRefresh } = response.data;
       
-      setToken(access_token);
-      setRefreshToken(newRefresh);
-      axios.defaults.headers.common['Authorization'] = `Bearer ${access_token}`;
-      
       await AsyncStorage.setItem('token', access_token);
       await AsyncStorage.setItem('refreshToken', newRefresh);
+      
+      setToken(access_token);
+      setRefreshToken(newRefresh);
+      
+      return access_token;
     } catch (e) {
       logout();
+      return null;
     }
   };
 
-  // Interceptor para manejar 401 y refrescar
+  // Interceptor para manejar 401/403 y refrescar
   useEffect(() => {
     const interceptor = axios.interceptors.response.use(
       (response) => response,
       async (error) => {
         const originalRequest = error.config;
+        
+        // Si el error es 401 y no hemos reintentado aún
         if (error.response?.status === 401 && !originalRequest._retry) {
           originalRequest._retry = true;
-          await refreshSession();
-          originalRequest.headers['Authorization'] = `Bearer ${axios.defaults.headers.common['Authorization']}`;
-          return axios(originalRequest);
+          const newToken = await refreshSession();
+          if (newToken) {
+            originalRequest.headers['Authorization'] = `Bearer ${newToken}`;
+            return axios(originalRequest);
+          }
         }
         return Promise.reject(error);
       }

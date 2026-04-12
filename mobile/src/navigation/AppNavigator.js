@@ -1,77 +1,42 @@
-import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../hooks/useAuth';
+import { View, ActivityIndicator } from 'react-native';
 import { COLORS } from '../styles';
 
 // Pantallas
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
-import HomeScreen from '../screens/HomeScreen';
-import PortfolioScreen from '../screens/PortfolioScreen';
-import ProfileScreen from '../screens/ProfileScreen';
-import StaffScreen from '../screens/StaffScreen';
-import AdminScreen from '../screens/AdminScreen';
+import MainTabNavigator from './MainTabNavigator';
 
-// Componentes
-import Header from '../components/common/Header';
-import TabBar from '../components/common/TabBar';
-import BookingModal from '../components/common/BookingModal';
+const Stack = createNativeStackNavigator();
 
 const AppNavigator = () => {
-  const { token, user } = useAuth();
-  const [currentView, setCurrentView] = useState(token ? 'home' : 'login');
-  const [selectedService, setSelectedService] = useState(null);
+  const { token, loading } = useAuth();
 
-  if (!token) {
-    if (currentView === 'register') {
-      return (
-        <RegisterScreen 
-          onSwitchToLogin={() => setCurrentView('login')} 
-          onRegisterSuccess={() => setCurrentView('login')} 
-        />
-      );
-    }
+  if (loading) {
     return (
-      <LoginScreen onSwitchToRegister={() => setCurrentView('register')} />
+      <View style={{ flex: 1, backgroundColor: COLORS.background, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+      </View>
     );
   }
 
-  const renderCurrentScreen = () => {
-    switch (currentView) {
-      case 'home': return <HomeScreen onSelectService={setSelectedService} />;
-      case 'portfolio': return <PortfolioScreen />;
-      case 'profile': return <ProfileScreen />;
-      case 'staff': return <StaffScreen />;
-      case 'admin': return <AdminScreen />;
-      default: return <HomeScreen onSelectService={setSelectedService} />;
-    }
-  };
-
   return (
-    <View style={styles.container}>
-      <Header />
-      <TabBar 
-        currentView={currentView} 
-        setView={setCurrentView} 
-        user={user} 
-      />
-
-      <View style={{ flex: 1 }}>
-        {renderCurrentScreen()}
-      </View>
-      
-      <BookingModal 
-        service={selectedService}
-        visible={!!selectedService}
-        onClose={() => setSelectedService(null)}
-        onSuccess={() => setSelectedService(null)}
-      />
-    </View>
+    <NavigationContainer>
+      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>
+        {!token ? (
+          <>
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="Register" component={RegisterScreen} />
+          </>
+        ) : (
+          <Stack.Screen name="Main" component={MainTabNavigator} />
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 };
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
-});
 
 export default AppNavigator;

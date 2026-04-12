@@ -2,6 +2,9 @@
   "name": "barberia-mobile",
   "version": "1.0.0",
   "main": "index.js",
+  "engines": {
+    "node": "24.14.1"
+  },
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
@@ -11,8 +14,14 @@
   "dependencies": {
     "expo": "~54.0.0",
     "expo-status-bar": "~2.1.0",
+    "expo-image-picker": "~16.0.0",
+    "@expo/vector-icons": "^14.0.0",
+    "@react-native-community/datetimepicker": "8.3.0",
     "react": "19.0.0",
+    "react-dom": "19.0.0",
     "react-native": "0.78.0",
+    "react-native-web": "~0.19.13",
+    "@expo/metro-runtime": "~4.0.0",
     "axios": "^1.7.0",
     "@react-native-async-storage/async-storage": "^2.1.0",
     "@react-navigation/native": "^7.0.0",

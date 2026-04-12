@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
 import axios from 'axios';
 import { BASE_URL } from '../config';
 import { globalStyles, COLORS } from '../styles';
 import Header from '../components/common/Header';
 
-const RegisterScreen = ({ onSwitchToLogin, onRegisterSuccess }) => {
+const RegisterScreen = ({ navigation }) => {
   const [formData, setFormData] = useState({ username: '', password: '', full_name: '', phone: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -19,8 +19,8 @@ const RegisterScreen = ({ onSwitchToLogin, onRegisterSuccess }) => {
     setError('');
     try {
       await axios.post(`${BASE_URL}/register`, { ...formData, role: 'cliente' });
-      alert('¡Cuenta creada con éxito!');
-      onRegisterSuccess();
+      Alert.alert('Éxito', '¡Cuenta creada con éxito!');
+      navigation.navigate('Login');
     } catch (e) {
       setError(e.response?.data?.detail || 'Error al crear la cuenta');
     } finally {
@@ -88,7 +88,7 @@ const RegisterScreen = ({ onSwitchToLogin, onRegisterSuccess }) => {
               {loading ? <ActivityIndicator color="#000" /> : <Text style={globalStyles.primaryBtnText}>REGISTRARSE</Text>}
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={onSwitchToLogin}>
+            <TouchableOpacity onPress={() => navigation.navigate('Login')}>
               <Text style={globalStyles.linkText}>¿Ya tienes cuenta? <Text style={globalStyles.linkBold}>Inicia Sesión</Text></Text>
             </TouchableOpacity>
           </View>
